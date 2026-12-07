@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline';" />
+  <title>LanShare 局域网快传</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <div class="brand">
+        <div class="logo">FS</div>
+        <div class="brand-text">
+          <strong>局域网快传</strong>
+          <span>LanShare</span>
+        </div>
+      </div>
+
+      <div class="titlebar-right">
+        <span class="status-pill" id="statusPill"><i></i><span>未共享</span></span>
+        <button class="icon-btn" id="settingsBtn" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.06-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+        </button>
+        <button class="btn primary" id="toggleShareBtn">开始共享</button>
+        <div class="win-controls">
+          <button data-win="minimize" title="最小化">
+            <svg viewBox="0 0 12 12"><rect x="2" y="5.5" width="8" height="1" rx="0.5" fill="currentColor"/></svg>
+          </button>
+          <button data-win="maximize" title="最大化">
+            <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" fill="none" stroke="currentColor"/></svg>
+          </button>
+          <button data-win="close" class="close" title="关闭">
+            <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="card address-card">
+        <div class="address-main">
+          <div class="addr-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>
+          </div>
+          <div class="addr-text">
+            <span class="label">共享地址</span>
+            <span class="url" id="shareUrl">--</span>
+          </div>
+          <button class="btn" id="copyUrlBtn">复制链接</button>
+          <button class="btn ghost" id="showQrBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zm4 0h2v2h-2zm0 4h2v2h-2zm-4 2h2v2h-2z"/></svg>
+            二维码
+          </button>
+          <button class="btn ghost" id="addrListBtn" title="查看所有网卡地址">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            全部地址
+          </button>
+        </div>
+
+        <div class="address-side">
+          <div class="segmented" id="ipVersion">
+            <button data-ip="IPv4" class="active">IPv4</button>
+            <button data-ip="IPv6">IPv6</button>
+          </div>
+          <div class="select-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h3M6.5 14h3M14 10h4M14 14h4"/></svg>
+            <select id="adapterSelect"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card files-card">
+        <div class="card-head">
+          <div class="scope-tabs" id="scopeTabs">
+            <button data-scope="share" class="active">共享文件<span class="count" id="shareCount">0</span></button>
+            <button data-scope="inbox">接收记录<span class="count" id="inboxCount">0</span></button>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn share-only" id="addFilesBtn" title="添加文件">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="icon-btn share-only" id="addFolderBtn" title="添加文件夹">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v4M10 13h4"/></svg>
+            </button>
+            <button class="icon-btn share-only" id="addTextBtn" title="发送文字">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-2.8-.4L4 21l1.4-4.2A8.2 8.2 0 0 1 3.6 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.4 8.4Z"/></svg>
+            </button>
+            <button class="icon-btn danger" id="clearBtn" title="清空当前列表">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-strip" id="progressStrip" hidden></div>
+
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="searchInput" type="text" placeholder="搜索文件" spellcheck="false" />
+          </div>
+          <div class="select-wrap small">
+            <select id="sortSelect">
+              <option value="time">按时间排序</option>
+              <option value="name">按名称排序</option>
+              <option value="size">按大小排序</option>
+              <option value="source">按来源排序</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="file-list" id="fileList"></div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8a2 2 0 0 1 2-2h4.2l1.8 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+          </div>
+          <p>还没有共享内容</p>
+          <span>点击右上角添加文件，或直接把文件拖到窗口中</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="dot" id="footDot"></span>
+        <span id="footStatus">服务未启动</span>
+      </div>
+      <div class="status-right">
+        <span id="receiveInfo">接收目录：--</span>
+        <button class="link-btn" id="openReceiveBtn">打开</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 拖拽覆盖层 -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <p>释放以添加到共享列表</p>
+    </div>
+  </div>
+
+  <!-- 全部地址弹层 -->
+  <div class="addr-pop" id="addrPop" hidden></div>
+
+  <!-- 二维码弹窗 -->
+  <div class="qr-pop" id="qrPopup" hidden>
+    <img id="qrImage" alt="二维码" />
+    <span>手机扫码访问</span>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div class="context-menu" id="contextMenu" hidden></div>
+
+  <!-- 文字发送弹窗 -->
+  <div class="modal-mask" id="textModal" hidden>
+    <div class="modal">
+      <h3>发送文字</h3>
+      <p class="modal-desc">局域网内的其他人打开共享地址即可查看并复制这段文字。</p>
+      <textarea id="textInput" rows="6" placeholder="输入要共享的文字内容…"></textarea>
+      <div class="modal-actions">
+        <button class="btn ghost" data-close="textModal">取消</button>
+        <button class="btn primary" id="textSubmitBtn">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-mask" id="settingsModal" hidden>
+    <div class="modal wide">
+      <h3>设置</h3>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>共享端口</strong>
+          <span>默认 5421，修改后服务会自动重启</span>
+        </div>
+        <input type="number" id="portInput" min="1024" max="65535" class="num-input" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>接收目录</strong>
+          <span id="receiveDirText">--</span>
+        </div>
+        <button class="btn ghost" id="pickDirBtn">更换</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>访问码</strong>
+          <span>留空表示关闭；开启后需输入访问码才能访问</span>
+        </div>
+        <div class="code-input-wrap">
+          <input type="text" id="accessCodeInput" class="num-input wide" maxlength="32" placeholder="留空不启用" spellcheck="false" />
+          <button class="btn ghost small-btn" id="genCodeBtn">随机</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>单文件上传上限</strong>
+          <span>他人上传的单个文件大小限制，0 表示不限制</span>
+        </div>
+        <div class="code-input-wrap">
+          <input type="number" id="maxUploadInput" class="num-input" min="0" max="102400" />
+          <span class="unit">MB</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>关闭窗口时最小化到托盘</strong>
+          <span>窗口关闭后共享继续在后台运行</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="minimizeToCloseInput" /><i></i></label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>允许他人上传文件</strong>
+          <span>局域网设备可把文件发送到本机</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="allowUploadInput" /><i></i></label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>允许他人发送文字</strong>
+          <span>接收局域网设备发来的文本消息</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="allowTextInput" /><i></i></label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>启动时自动开始共享</strong>
+          <span>打开应用即启动局域网服务</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="autoStartInput" /><i></i></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" data-close="settingsModal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

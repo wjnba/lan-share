@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>文件共享</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">FS</div>
+        <div class="brand-text">
+          <strong id="hostName">正在连接…</strong>
+          <span>局域网文件共享</span>
+        </div>
+      </div>
+      <div class="online" id="onlineBadge"><i></i>在线</div>
+    </header>
+
+    <main class="main">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>共享文件 <span class="count" id="fileCount">0</span></h2>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="searchInput" type="text" placeholder="搜索文件" />
+          </div>
+        </div>
+
+        <div class="breadcrumb" id="breadcrumb" hidden></div>
+        <div class="file-list" id="fileList"></div>
+        <div class="empty" id="emptyTip">对方还没有共享任何文件</div>
+      </section>
+
+      <div class="side">
+        <section class="panel" id="uploadPanel" hidden>
+          <h2>发送文件到这台电脑</h2>
+          <label class="drop-area" id="dropArea">
+            <input type="file" id="fileInput" multiple hidden />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <span id="dropTip">点击选择文件，或拖拽到此处</span>
+          </label>
+          <div class="upload-list" id="uploadList"></div>
+        </section>
+
+        <section class="panel" id="textPanel" hidden>
+          <h2>发送文字消息</h2>
+          <textarea id="textInput" rows="4" placeholder="输入要发送到对方电脑的文字…"></textarea>
+          <button class="btn primary" id="sendTextBtn">发送</button>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>同一局域网内即可互传 · 无需登录</span>
+      <span id="statInfo"></span>
+    </footer>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

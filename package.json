@@ -1,0 +1,83 @@
+{
+  "name": "lan-share",
+  "version": "1.0.0",
+  "private": true,
+  "description": "局域网文件共享桌面应用：双向文件传输、访问码、文件夹打包下载、二维码访问",
+  "author": {
+    "name": "wjnba",
+    "email": "1746040223@qq.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wjnba/lan-share.git"
+  },
+  "homepage": "https://github.com/wjnba/lan-share#readme",
+  "bugs": {
+    "url": "https://github.com/wjnba/lan-share/issues"
+  },
+  "keywords": [
+    "electron",
+    "lan",
+    "file-share",
+    "airdrop",
+    "局域网",
+    "文件传输"
+  ],
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/server.test.js",
+    "dist": "electron-builder --win",
+    "publish": "electron-builder --win --publish always"
+  },
+  "build": {
+    "appId": "com.lanshare.desktop",
+    "productName": "LanShare",
+    "directories": {
+      "output": "release"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "wjnba",
+        "repo": "lan-share"
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "server/**/*",
+      "renderer/**/*",
+      "web/**/*",
+      "build/icon.ico"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "局域网快传",
+      "artifactName": "LanShare-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "LanShare-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "electron-updater": "^6.8.11",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.0.12"
+  }
+}
