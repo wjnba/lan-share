@@ -511,14 +511,14 @@ class LanServer extends EventEmitter {
       return;
     }
 
-    // 每个 IP 10 秒内最多 30 次上传请求（多选文件时会连续请求）
+    // 每个 IP 10 秒内最多 120 次上传请求（手机多选几十张照片时会连续请求）
     const now = Date.now();
     const win = this.uploadWindow.get(clientIp);
     if (!win || now > win.resetAt) {
       this.uploadWindow.set(clientIp, { count: 1, resetAt: now + 10000 });
     } else {
       win.count += 1;
-      if (win.count > 30) {
+      if (win.count > 120) {
         this.sendJson(res, { ok: false, message: '操作过于频繁，请稍后再试' }, 429);
         req.resume();
         return;

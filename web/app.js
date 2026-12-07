@@ -367,9 +367,12 @@ function uploadFile(file) {
   });
 }
 
-async function handleFiles(fileList) {
+// 上传队列：多选或上传中再次选择时排队执行，避免文件被静默丢弃
+const uploadQueue = [];
+
+async function enqueueFiles(fileList) {
   const files = Array.from(fileList || []);
-  if (!files.length || uploading) return;
+  if (!files.length) return;
   if (maxUploadMB > 0) {
     const oversize = files.find((file) => file.size > maxUploadMB * 1024 * 1024);
     if (oversize) {
@@ -377,11 +380,21 @@ async function handleFiles(fileList) {
       return;
     }
   }
-  uploading = true;
-  for (const file of files) {
-    await uploadFile(file);
+
+  uploadQueue.push(...files);
+  if (uploading) {
+    toast(`已加入队列，前面还有 ${uploadQueue.length} 个文件`, '');
+    return;
   }
-  uploading = false;
+
+  uploading = true;
+  try {
+    while (uploadQueue.length) {
+      await uploadFile(uploadQueue.shift());
+    }
+  } finally {
+    uploading = false;
+  }
 }
 
 /* ---------- 数据加载 ---------- */
@@ -461,10 +474,16 @@ els.searchInput.addEventListener('input', () => {
   renderList();
 });
 
-els.dropArea.addEventListener('click', () => els.fileInput.click());
-els.fileInput.addEventListener('change', () => {
-  handleFiles(els.fileInput.files);
+// drop-area 本身是 label，点击会原生打开文件选择；这里只清空旧值，
+// 既避免手动 click 导致弹出两次选择框，也保证重复选择同一文件仍能触发 change
+els.dropArea.addEventListener('click', () => {
   els.fileInput.value = '';
+});
+
+els.fileInput.addEventListener('change', () => {
+  const files = Array.from(els.fileInput.files || []);
+  els.fileInput.value = '';
+  enqueueFiles(files);
 });
 
 ['dragenter', 'dragover'].forEach((name) => {
@@ -482,14 +501,14 @@ els.fileInput.addEventListener('change', () => {
 });
 
 els.dropArea.addEventListener('drop', (event) => {
-  handleFiles(event.dataTransfer?.files);
+  enqueueFiles(event.dataTransfer?.files);
 });
 
 document.addEventListener('dragover', (event) => event.preventDefault());
 document.addEventListener('drop', (event) => {
   if (els.dropArea.contains(event.target)) return;
   event.preventDefault();
-  if (!els.uploadPanel.hidden) handleFiles(event.dataTransfer?.files);
+  if (!els.uploadPanel.hidden) enqueueFiles(event.dataTransfer?.files);
 });
 
 els.sendTextBtn.addEventListener('click', async () => {
