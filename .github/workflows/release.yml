@@ -28,7 +28,18 @@ jobs:
       - name: 运行测试
         run: npm test
 
-      - name: 构建并发布到 Releases
-        run: npx electron-builder --win --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # 只构建不发布：electron-builder 并发发布会给同一个 tag 生成多个 Release
+      - name: 构建安装包
+        run: npx electron-builder --win --publish never
+
+      - name: 创建 Release 并上传产物
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/LanShare-Setup-*.exe
+            release/LanShare-Setup-*.exe.blockmap
+            release/LanShare-Portable-*.exe
+            release/latest.yml
+          draft: false
+          prerelease: false
+          generate_release_notes: true
