@@ -28,7 +28,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/server.test.js",
-    "dist": "electron-builder --win",
+    "dist": "electron-builder --win --publish never",
     "publish": "electron-builder --win --publish always"
   },
   "build": {
