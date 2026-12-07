@@ -1,6 +1,6 @@
 {
   "name": "lan-share",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "局域网文件共享桌面应用：双向文件传输、访问码、文件夹打包下载、二维码访问",
   "author": {
@@ -41,7 +41,8 @@
       {
         "provider": "github",
         "owner": "wjnba",
-        "repo": "lan-share"
+        "repo": "lan-share",
+        "releaseType": "release"
       }
     ],
     "files": [
